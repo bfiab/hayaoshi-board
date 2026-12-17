@@ -169,7 +169,7 @@ select{min-height:44px;cursor:pointer}
     <button id="tReset">リセット</button>
     <span class="tps" role="group" aria-label="回答時間">回答時間 <button data-td="10">10秒</button><button data-td="15">15秒</button><button data-td="20">20秒</button><button data-td="30">30秒</button></span>
    </div>
-   <div class="row" style="margin-top:12px"><label class="lbl" style="flex:1">得点ルール<select id="rule"><option value="simple">点数を自分で決める</option><option value="rate">正答率方式（基礎点＋早押しボーナス、誤答で仮失格・失格）</option></select></label></div>
+   <div class="row" style="margin-top:12px"><label class="lbl" style="flex:1">得点ルール<select id="rule"><option value="simple">点数を自分で決める</option><option value="rate">OD式早ボ</option></select></label></div>
    <p class="note" id="ruleNote" hidden>正解基礎点：正答率50%以下で+2、それより上は+1（正解者全員）。<br>早押しボーナス：正答率33%以下で+2、66%以下で+1、それより上は+0（早押しで正解した人だけ）。<br>早押しの誤答は-3。2回誤答で仮失格となり、以後の獲得点が1点ずつ減ります。3回目の誤答でこのセットは失格です。<br>正答率は、失格していない参加者のうち正解した人（早押しの正解を含む）の割合です。</p>
    <div class="grid3" id="simpleSet">
     <label class="lbl">解答権・正解<input type="number" id="pushOk" step="1"></label>
