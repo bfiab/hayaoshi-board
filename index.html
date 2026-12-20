@@ -8,7 +8,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Shippori+Mincho+B1:wght@600;800&display=swap" rel="stylesheet">
 <style>
-/* ノベルゲーム案：生成りの地、夜色の窓、葡萄色と金 */
 :root{--paper:#e7dfd2;--paper2:#f3eee6;--ink:#22202a;--mute:#6d6676;--wine:#8a4b5c;--pink:#ffd6de;--night:rgba(29,27,36,.92);--cream:#f6f2ec;--gold:#f2d8a7;--gold2:#c9b48a;--line:#cfc6b8;
  --mg:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;--mc:"Shippori Mincho B1","Hiragino Mincho ProN",serif}
 *{box-sizing:border-box;min-width:0}
@@ -158,7 +157,7 @@ select{min-height:44px;cursor:pointer}
   <div>
    <div class="tiles" id="tiles"></div>
    <div class="row gap">
-    <button id="confirm" class="pri">採点を確定</button>
+    <button id="confirm" class="pri">採点確定</button>
     <button id="clr">選択をクリア</button>
     <button id="undo">直前の採点を取り消す</button>
     <span id="prevw"></span>
@@ -611,7 +610,7 @@ function renderScreen(){const s=ST.state,sv=$('#sv'),P=ps(),n=P.length,cr=curR()
  const rev=s.phase==='reveal'&&ST.card,pv=!rev&&ST.prev,show=rev?ST.card:pv;
  /* 上部 */
  $('#sn').textContent=s.qno?`第${s.qno}問`:(s.title||'早押しクイズ');
- $('#stag').textContent=!s.qno?'':big?'順位':rev?'答え合わせ':'問読み中';
+ $('#stag').textContent=!s.qno?'':big?'順位':rev?'':'出題中';
  const bz=s.buzz&&!rev;$('#buzz').hidden=!bz;if(bz&&$('#buzzn').textContent!==s.buzz.name){$('#buzzn').textContent=s.buzz.name;const b=$('#buzz');b.style.animation='none';b.offsetWidth;b.style.animation=''}
  /* 画像：0枚なら大会ロゴ */
  const imgs=show?(show.imgs||[]).map(cardImg).filter(Boolean):[];const logo=imgOk(ST.logo);
