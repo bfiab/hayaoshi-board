@@ -319,7 +319,7 @@ select{min-height:44px;cursor:pointer}
 #sb .rec{flex:none;font-size:.57em;color:#a9a3b2;margin:0 14px 0 10px;white-space:nowrap}
 #sb.compact .rec{display:none}
 #sb .pt,#sb .rk,#sb .dl{flex:none}
-#sb .dl{font-family:var(--mc);font-weight:800;font-size:.75em;color:var(--gold);margin-right:10px;opacity:0;transition:opacity .3s}
+#sb .dl{font-family:var(--mc);font-weight:800;font-size:.75em;color:var(--gold);margin-right:10px;opacity:0;transition:opacity .3s;width:2.6em;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 #sb .dl.show{opacity:1}
 #sb .pt{font-family:var(--mc);font-weight:800;font-size:1.28em;min-width:1.8em;text-align:right;font-variant-numeric:tabular-nums}
 #sb li.buzz{background:var(--wine)}
@@ -541,7 +541,7 @@ function renderHost(){const s=ST.state,Q=qs(),q=curQ(),mk=mark(),R=rounds(),cr=c
   const st=s.rule==='rate'?(p.dq?'・失格':p.prov?'・仮失格':p.ng?`・誤${p.ng}`:''):'';
   return`<div class="tile ${ok?'ok':''} ${pu?'push':''} ${s.rule==='rate'&&p.dq?'dq':''}"><button class="nb" data-t="ok" data-id="${esc(p.id)}" aria-pressed="${ok}"><b>${esc(p.name)}</b><small>${esc(p.score)}点${st}</small></button><button class="pb" data-t="push" data-id="${esc(p.id)}" aria-pressed="${pu}" aria-label="${esc(p.name)}が押した">押</button></div>`}).join('')||'<p class="note">この組には参加者がいません。「参加者」で追加してください。</p>';
  const done=!!curRes();
- $('#confirm').disabled=!q||done;$('#confirm').textContent=done?'採点済み':'採点を確定';
+ $('#confirm').disabled=!q||done;$('#confirm').textContent=done?'採点済み':'採点確定';
  $('#prevw').innerHTML=done?'採点済み：'+resText(curRes()).replace('<br>','　／　'):preview(mk);
  /* ラウンド */
  $('#rounds').innerHTML=`<button data-r="all" class="${!cr?'on':''}">全員（${allP().length}）</button>`+R.map(r=>`<button data-r="${esc(r.id)}" class="${cr&&cr.id===r.id?'on':''}">${esc(r.name)}（${allP().filter(p=>p.round===r.id).length}）</button>`).join('')+`<button id="radd">＋ 組を追加</button>`;
