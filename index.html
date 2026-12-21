@@ -76,6 +76,7 @@ select{min-height:44px;cursor:pointer}
 .hint button{min-height:30px;font-size:12px;padding:0 12px;margin-left:6px}
 .ha{margin:14px 0 0;color:var(--mute)}
 .ha b{color:var(--ink);font-size:19px}
+.ha b.alt{font-size:16px;color:var(--wine)}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
 .tile{display:grid;grid-template-columns:minmax(0,1fr) 54px;border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px var(--line)}
 .tile .nb{border-radius:0;background:none;text-align:left;padding:10px 12px;min-height:70px;display:grid;align-content:center;font-weight:500}
@@ -215,7 +216,7 @@ select{min-height:44px;cursor:pointer}
     <ol class="qlist" id="ql"></ol>
     <h3 style="font-size:17px;margin:22px 0 8px">まとめて読み込む</h3>
     <textarea id="imp" spellcheck="false" placeholder="問題文[タブ]答え[タブ]解説　を1行に1問"></textarea>
-    <p class="note">1行に1問、「問題文・答え・解説」をタブ区切りで。表計算ソフトや Word の3列の表をコピーして貼り付けるとこの形になります。<code>漢字《よみ》</code> はルビになります。</p>
+    <p class="note">1行に1問、「問題文・答え・解説・別解」をタブ区切りで（別解は省略可。複数あるときは「／」で区切る）。表計算ソフトや Word の3列の表をコピーして貼り付けるとこの形になります。<code>漢字《よみ》</code> はルビになります。</p>
     <label class="ck"><input type="checkbox" id="rubyAuto" checked>Word からの「漢字(よみ)」「漢字（よみ）」をルビにする</label>
     <div class="row"><button id="iadd">末尾に追加</button><button id="irep">すべて置き換え</button><button id="ismp">サンプル</button></div>
     <h3 style="font-size:17px;margin:22px 0 8px">画像をまとめて追加</h3>
@@ -228,6 +229,8 @@ select{min-height:44px;cursor:pointer}
      <div class="ed">
       <label class="lbl">問題文<textarea id="eq"></textarea></label>
       <label class="lbl">答え<input id="ea"></label>
+      <div id="altBox"><button id="altAdd" type="button">＋ 別解・読みの許容を追加</button>
+       <label class="lbl" id="altL" hidden>別解・読みの許容（1行に1つ。不要なら空欄）<textarea id="ealt" style="min-height:70px" placeholder="例：金光明経&#10;こんこうみょうさいしょうおうきょう"></textarea></label></div>
       <label class="lbl">解説<textarea id="ee" style="min-height:150px"></textarea></label>
       <div class="lbl">画像（3枚まで・長い辺1024pxに縮小）
        <div class="thumbs" id="eimgs"></div>
@@ -296,6 +299,10 @@ select{min-height:44px;cursor:pointer}
 #wa span{font-size:32px;color:var(--gold2)}
 #wa b{font-size:calc(44px * var(--k));color:var(--gold);overflow-wrap:anywhere}
 #wa rt{font-size:.4em;font-weight:500}
+#walt{margin:calc(-6px * var(--k)) 0 0;font-size:calc(22px * var(--k));line-height:1.5;color:var(--gold);display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+#walt span{font-size:.7em;color:var(--gold2);border:1px solid var(--gold2);border-radius:4px;padding:0 .45em;margin-right:4px}
+#walt i{font-style:normal;color:var(--gold2)}
+#walt rt{font-size:.45em}
 #we{margin:0;font-size:calc(18px * var(--k));line-height:1.75;color:#d9d3dd;white-space:pre-line}
 #wres{margin:0;font-size:calc(18px * var(--k));line-height:1.65;color:#a9a3b2;border-top:1px solid #4a4555;padding-top:calc(10px * var(--k))}
 #wres b{color:var(--cream)}
@@ -316,7 +323,8 @@ select{min-height:44px;cursor:pointer}
 #sb li{display:flex;align-items:center;padding:0 12px;border-radius:8px;font-size:var(--fs);position:relative}
 #sb .rk{width:1.5em;font-size:.72em;color:#a9a3b2;flex:none}
 #sb .nm{flex:1 1 auto;min-width:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#sb .rec{flex:none;font-size:.57em;color:#a9a3b2;margin:0 14px 0 10px;white-space:nowrap}
+#sb .rec{flex:none;font-size:.57em;color:#a9a3b2;margin:0 14px 0 10px;white-space:nowrap;display:grid;grid-template-columns:repeat(var(--rc,2),3.2em);font-variant-numeric:tabular-nums}
+#sb .rec i{font-style:normal}
 #sb.compact .rec{display:none}
 #sb .pt,#sb .rk,#sb .dl{flex:none}
 #sb .dl{font-family:var(--mc);font-weight:800;font-size:.75em;color:var(--gold);margin-right:10px;opacity:0;transition:opacity .3s;width:2.6em;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -375,6 +383,7 @@ body.phone #wq{font-size:16px;line-height:1.75}
 body.phone #wa span{font-size:20px}
 body.phone #wa b{font-size:28px}
 body.phone #we{font-size:14px}
+body.phone #walt{font-size:16px}
 body.phone #wmsg{font-size:24px}
 body.phone .wf{position:static;margin-top:10px;padding-top:10px;border-top:1px solid #4a4555;font-size:12px;flex-wrap:wrap}
 body.phone .tri{display:none}
@@ -403,6 +412,7 @@ body.phone .fl{position:static;opacity:1;justify-content:center;padding:0 0 calc
    <div class="wb" id="wb">
     <p id="wq" class="jp"></p>
     <p id="wa"><span>A.</span><b id="wab"></b></p>
+    <p id="walt" hidden></p>
     <p id="we" class="jp"></p>
     <p id="wres"></p>
     <p id="wmsg">まもなく開始します</p>
@@ -414,7 +424,7 @@ body.phone .fl{position:static;opacity:1;justify-content:center;padding:0 0 calc
    <ol id="sb"></ol>
   </aside>
  </div>
- <div class="fl"><button id="fs">全画面</button><button id="snd">音 オフ</button><button id="toHost" hidden>司会画面へ</button></div>
+ <div class="fl"><button id="fs">全画面</button><button id="snd">消音 オン</button><button id="toHost" hidden>司会画面へ</button></div>
 </div>
 <div id="toast" role="status"></div>
 
@@ -477,6 +487,7 @@ function richQ(s,slash){let h='',p=0,open=false;
  for(const u of units(s)){if(slash!=null&&p===slash){h+='<span class="sl">／</span><span class="rest">';open=true}h+=ru(u);p+=u.d.length}
  if(slash!=null&&p===slash)h+='<span class="sl">／</span>';return h+(open?'</span>':'')}
 const richA=s=>units(s).map(ru).join('');
+const altList=s=>String(s||'').split(/\n+/).map(x=>x.trim()).filter(Boolean);
 const imgOk=v=>typeof v==='string'&&/^data:image\/(png|jpeg|gif|webp);base64,/.test(v)?v:'';
 const sgn=n=>(n>0?'+':'')+n;
 
@@ -493,7 +504,7 @@ const mark=()=>{const m=ST.mark||{};return{push:m.push||null,ok:Array.isArray(m.
 const curRes=()=>{const r=ST.state.res;return r&&r.qid===ST.state.qid?r:null};
 // 画像は公開したときに1回だけ public/img に置き、カードには参照だけを持たせる
 function pubImg(q,v,i){const k=q.id+'-'+i+'-'+v.length;if(ST.img[k])return k;ST.img[k]=v;if(shared)rdb.ref('public/img/'+k).set(v).catch(()=>{});else sync();return k}
-function cardFor(q,slash,res){if(!q)return null;return{no:qNo(q),q:q.q||'',a:q.a||'',exp:q.exp||'',imgs:qImgs(q).map((v,i)=>pubImg(q,v,i)),slash:slash??null,res:res||null}}
+function cardFor(q,slash,res){if(!q)return null;return{no:qNo(q),q:q.q||'',a:q.a||'',alt:q.alt||'',exp:q.exp||'',imgs:qImgs(q).map((v,i)=>pubImg(q,v,i)),slash:slash??null,res:res||null}}
 const imgWait={};
 function cardImg(k){if(!k)return'';if(ST.img[k])return imgOk(ST.img[k]);
  if(shared&&!imgWait[k]){imgWait[k]=1;rdb.ref('public/img/'+k).once('value').then(s=>{const v=s.val();if(v){ST.img[k]=v;render()}}).catch(()=>{imgWait[k]=0})}return''}
@@ -532,7 +543,7 @@ function renderHost(){const s=ST.state,Q=qs(),q=curQ(),mk=mark(),R=rounds(),cr=c
  const sel=$('#qsel');sel.innerHTML=Q.length?Q.map((x,i)=>`<option value="${esc(x.id)}">第${i+1}問　${esc(plainText(x.q).slice(0,30))}</option>`).join(''):'<option value="">問題がありません</option>';if(q)sel.value=q.id;
  if(q){let p=0,h='';const L=plainText(q.q).length;for(const u of units(q.q)){if(s.slash===p)h+='<b class="sl">／</b>';p+=u.d.length;h+=`<span data-p="${p}">${ru(u)}</span>`}if(s.slash===L)h+='<b class="sl">／</b>';$('#hq').innerHTML=h}
  else $('#hq').textContent='出題する問題を選んでください。';
- $('#ha').innerHTML=q?`第${qNo(q)}問　A. <b>${esc(plainText(q.a))||'—'}</b>　画像 ${qImgs(q).length}枚`:'';
+ const altL=q?altList(q.alt):[];$('#ha').innerHTML=q?`第${qNo(q)}問　A. <b>${esc(plainText(q.a))||'—'}</b>${altL.length?`<br>別解・許容：<b class="alt">${altL.map(x=>esc(plainText(x))).join('／')}</b>`:''}　画像 ${qImgs(q).length}枚`:'';
  $$('[data-ph]').forEach(b=>b.classList.toggle('on',b.dataset.ph===s.phase));$('#zoomB').classList.toggle('on',!!s.zoom);$('#zoomB').textContent=s.zoom?'画像の拡大をやめる':'画像を大きく表示';
  /* 採点 */
  ['pushOk','pushNg','boardOk','boardNg','tdur'].forEach(k=>setVal($('#'+k),s[k]));setVal($('#rule'),s.rule||'simple');$('#ruleNote').hidden=s.rule!=='rate';$('#simpleSet').querySelectorAll('[id^=push],[id^=board]').forEach(i=>i.closest('label').hidden=s.rule==='rate');$('#autoT').checked=!!s.autoT;
@@ -560,7 +571,8 @@ function renderHost(){const s=ST.state,Q=qs(),q=curQ(),mk=mark(),R=rounds(),cr=c
  /* 問題 */
  $('#ql').innerHTML=Q.map((x,i)=>`<li data-id="${esc(x.id)}" class="${x.id===selQ?'sel':''} ${x.id===s.qid?'live':''}"><span class="n">${i+1}</span><span class="t">${esc(plainText(x.q))}</span><span class="m">${x.exp?'解説':''}${qImgs(x).length?' 画像'+qImgs(x).length:''}</span></li>`).join('');
  const e=selQ&&ST.questions[selQ];$('#edf').hidden=!e;$('#edn').hidden=!!e;
- if(e){setVal($('#eq'),e.q);setVal($('#ea'),e.a);setVal($('#ee'),e.exp);
+ if(e){setVal($('#eq'),e.q);setVal($('#ea'),e.a);setVal($('#ee'),e.exp);setVal($('#ealt'),e.alt||'');
+  if($('#edf').dataset.id!==e.id){$('#edf').dataset.id=e.id;const has=!!(e.alt||'').trim();$('#altL').hidden=!has;$('#altAdd').hidden=has}
   const im=qImgs(e),key=im.map(v=>v.length).join(',');const box=$('#eimgs');
   if(box.dataset.k!==e.id+key){box.dataset.k=e.id+key;box.innerHTML=im.map((v,i)=>`<figure><img src="${v}" alt="画像${i+1}"><button data-rm="${i}" aria-label="画像${i+1}を外す">外す</button></figure>`).join('')}
   $('#efile').disabled=im.length>=3}
@@ -575,8 +587,8 @@ function renderLog(){const L=logs();$('#logN').textContent=L.length?`${L.length}
   const push=x.push?`${esc(x.push)} <span class="${x.pushOk?'ok':'ng'}">${x.pushOk?'○':'×'} ${sgn(x.pushPts)}</span>`:'';
   const ok=(x.okNames||[]).length?`${(x.okNames||[]).map(esc).join('・')}（${(x.okNames||[]).length}名）`:'';
   return`<tr><td>${i+1}</td><td>${esc(x.room||'')}</td><td>${esc(x.round)}</td><td>${esc(x.no)}</td><td class="q">${sl}</td><td>${esc(x.a)}</td><td>${push}</td><td>${ok}</td></tr>`}).join('')}
-function logRows(){return[['#','部屋','組','問題番号','問題文','スラッシュ位置（字目）','スラッシュ入り問題文','答え','解答権','正誤','解答権の増減','ボード正解者','ボード正解数','参加人数','正解者数','正答率（%）','時刻']].concat(
- logs().map((x,i)=>{const n=(x.okNames||[]).length;return[i+1,x.room||'',x.round||'',x.no,x.q,x.slash??'',x.slashText,x.a,x.push||'',x.push?(x.pushOk?'○':'×'):'',x.push?x.pushPts:'',(x.okNames||[]).join('・'),n,x.total??'',n+(x.push&&x.pushOk?1:0),x.rate??(x.total?Math.round((n+(x.push&&x.pushOk?1:0))/x.total*100):''),new Date(x.at).toLocaleString('ja-JP')]}))}
+function logRows(){return[['#','部屋','組','問題番号','問題文','スラッシュ位置（字目）','スラッシュ入り問題文','答え','別解・許容','解答権','正誤','解答権の増減','ボード正解者','ボード正解数','参加人数','正解者数','正答率（%）','時刻']].concat(
+ logs().map((x,i)=>{const n=(x.okNames||[]).length;return[i+1,x.room||'',x.round||'',x.no,x.q,x.slash??'',x.slashText,x.a,x.alt||'',x.push||'',x.push?(x.pushOk?'○':'×'):'',x.push?x.pushPts:'',(x.okNames||[]).join('・'),n,x.total??'',n+(x.push&&x.pushOk?1:0),x.rate??(x.total?Math.round((n+(x.push&&x.pushOk?1:0))/x.total*100):''),new Date(x.at).toLocaleString('ja-JP')]}))}
 $('#logCsv').onclick=()=>{const q=v=>{v=String(v??'');return/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
  const csv='\ufeff'+logRows().map(r=>r.map(q).join(',')).join('\r\n');const a=document.createElement('a');
  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=(ST.state.title||'早押しクイズ')+'_記録.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
@@ -623,6 +635,7 @@ function renderScreen(){const s=ST.state,sv=$('#sv'),P=ps(),n=P.length,cr=curR()
  $('#wq').hidden=$('#wa').hidden=!show;$('#we').hidden=!(show&&show.exp);$('#wmsg').hidden=!!show;
  $('#wmsg').textContent=s.qno?`第${s.qno}問`:'まもなく開始します';
  if(show){$('#wq').innerHTML=richQ(show.q,show.slash);$('#wab').innerHTML=richA(show.a)||'—';$('#we').textContent=show.exp||''}
+ const al=show?altList(show.alt):[];$('#walt').hidden=!al.length;$('#walt').innerHTML=al.length?'<span>別解・許容</span>'+al.map(x=>`<b>${richA(x)}</b>`).join('<i>／</i>'):'';
  $('#wres').hidden=!(show&&show.res);$('#wres').innerHTML=show&&show.res?resText(show.res):'';
  fitWin();
  /* 順位 */
@@ -630,7 +643,7 @@ function renderScreen(){const s=ST.state,sv=$('#sv'),P=ps(),n=P.length,cr=curR()
  // 通常表示は20人まで1列。列幅が狭いときは「○ 押」を省いて名前を優先する
  const cols=big?(n<=8?2:n<=15?3:4):(n>20?2:1);const rows=Math.max(big?5:12,Math.ceil(n/cols));
  const colW=((big?1764:540)-(cols-1)*28)/cols;
- const sb=$('#sb');sb.style.setProperty('--cols',cols);sb.style.setProperty('--rows',rows);sb.classList.toggle('compact',colW<500);
+ const sb=$('#sb');sb.style.setProperty('--cols',cols);sb.style.setProperty('--rows',rows);sb.classList.toggle('compact',colW<500);sb.style.setProperty('--rc',s.rule==='rate'?3:2);
  sb.style.setProperty('--fs',Math.round(Math.min(big?40:28,(big?880:900)/rows*0.46,colW/(colW<500?8:13)))+'px');
  const me=ls.get('qb-me');
  const RT=s.rule==='rate',dqOf=p=>RT&&p.dq?1:0;const S=P.slice().sort((a,b)=>dqOf(a)-dqOf(b)||b.score-a.score||(b.ok||0)-(a.ok||0)||a.order-b.order);
@@ -640,7 +653,7 @@ function renderScreen(){const s=ST.state,sv=$('#sv'),P=ps(),n=P.length,cr=curR()
  S.forEach((p,i)=>{let li=sb.querySelector(`[data-id="${CSS.escape(p.id)}"]`);
   if(!li){li=document.createElement('li');li.dataset.id=p.id;li.innerHTML='<span class="rk"></span><span class="nm"></span><span class="st"></span><span class="rec"></span><span class="dl"></span><span class="pt"></span>'}
   const rk=dqOf(p)?'—':1+S.filter(o=>!dqOf(o)&&o.score>p.score).length;const q_=c=>li.querySelector('.'+c);
-  q_('rk').textContent=rk;q_('nm').textContent=p.name;q_('st').textContent=RT?(p.dq?'失格':p.prov?'仮失格':''):'';q_('rec').textContent=`○${p.ok||0}　押${p.push||0}${RT&&p.ng?'　誤'+p.ng:''}`;q_('pt').textContent=p.score;
+  q_('rk').textContent=rk;q_('nm').textContent=p.name;q_('st').textContent=RT?(p.dq?'失格':p.prov?'仮失格':''):'';q_('rec').innerHTML=`<i>○${p.ok||0}</i><i>押${p.push||0}</i>${RT?`<i>${p.ng?'誤'+p.ng:''}</i>`:''}`;q_('pt').textContent=p.score;
   if(prevPts[p.id]!==undefined&&prevPts[p.id]!==p.score){const dlE=li.querySelector('.dl');dlE.textContent=sgn(p.score-prevPts[p.id]);dlE.classList.add('show');clearTimeout(dlT[p.id]);dlT[p.id]=setTimeout(()=>dlE.classList.remove('show'),2600)}
   prevPts[p.id]=p.score;
   li.className=(s.buzz&&s.buzz.id===p.id&&!rev?'buzz ':'')+(pass&&i===pass-1&&pass<S.length?'cut ':'')+(me===p.id?'mine ':'')+(RT&&p.dq?'dq':'');
@@ -680,7 +693,7 @@ const logId=()=>(ROOM?ROOM+'_':'')+(curR()?curR().id:'all')+'_'+ST.state.qid;
 function writeLog(patch){const s={...ST.state,...(patch||{})},q=ST.questions[s.qid];if(!q)return;
  const r=s.res&&s.res.qid===s.qid?s.res:null,id=(ROOM?ROOM+'_':'')+(curR()?curR().id:'all')+'_'+s.qid,old=ST.log[id]||{};
  const t=plainText(q.q),sl=s.slash;
- put('log',id,{id,room:ROOM,rate:r&&r.rate!=null?r.rate:null,qid:s.qid,no:qNo(q),round:curR()?curR().name:'',q:t,a:plainText(q.a),slash:sl??null,slashText:sl!=null?t.slice(0,sl)+'／'+t.slice(sl):t,
+ put('log',id,{id,alt:altList(q.alt).map(plainText).join('／'),room:ROOM,rate:r&&r.rate!=null?r.rate:null,qid:s.qid,no:qNo(q),round:curR()?curR().name:'',q:t,a:plainText(q.a),slash:sl??null,slashText:sl!=null?t.slice(0,sl)+'／'+t.slice(sl):t,
   push:r?r.push:null,pushOk:r?r.pushOk:null,pushPts:r?r.pushPts:null,okNames:r?(r.okNames||[]):[],boardPts:r?r.boardPts:null,total:r?r.total:ps().length,
   at:old.at||Date.now(),seq:old.seq||Object.keys(ST.log).length+1})}
 
@@ -749,15 +762,26 @@ const KANA='[ぁ-ゖァ-ヺー・ ]+';
 function normRuby(s){if(!$('#rubyAuto').checked||!s)return s;
  return s.replace(new RegExp('｜([^｜《（(]+)[（(]('+KANA+')[）)]','g'),'｜$1《$2》')
   .replace(new RegExp('([\\u3400-\\u9FFF\\uF900-\\uFAFF々〆ヵヶ]+)[（(]('+KANA+')[）)]','g'),'$1《$2》')}
-function parseImp(t){return t.split('\n').map(l=>l.replace(/\r$/,'')).filter(l=>l.trim()&&!l.trim().startsWith('#')).map(l=>{const c=l.split('\t');return{q:normRuby((c[0]||'').trim()),a:normRuby((c[1]||'').trim()),exp:normRuby(c.slice(2).join('\t').trim())}}).filter(x=>x.q)}
-function addQs(list){let n=qs().reduce((m,q)=>Math.max(m,q.n),0);list.forEach(x=>{n++;const id=uid()+n;put('questions',id,{id,n,q:x.q,a:x.a,exp:x.exp,imgs:[]})});toast(`${list.length}問を追加しました`)}
+// スプレッドシートからのコピーに対応：セル内改行のあるセルは "…" で囲まれて届く
+function tsv(t){const rows=[];let row=[],f='',i=0,q=false;t=String(t).replace(/\r\n?/g,'\n');
+ while(i<t.length){const c=t[i];
+  if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i+=2;continue}q=false;i++;continue}f+=c;i++;continue}
+  if(c==='"'&&f===''){q=true;i++;continue}
+  if(c==='\t'){row.push(f);f='';i++;continue}
+  if(c==='\n'){row.push(f);rows.push(row);row=[];f='';i++;continue}
+  f+=c;i++}
+ row.push(f);rows.push(row);return rows}
+const HEAD=/^(問題|問題文|問|Q|question)$/i;
+function parseImp(t){return tsv(t).filter(c=>c.join('').trim()&&!(c[0]||'').trim().startsWith('#')&&!HEAD.test((c[0]||'').trim())).map(c=>{return{q:normRuby((c[0]||'').trim()),a:normRuby((c[1]||'').trim()),exp:normRuby((c[2]||'').trim()),alt:normRuby(c.slice(3).join('\n').replace(/[／\/]/g,'\n').trim())}}).filter(x=>x.q)}
+function addQs(list){let n=qs().reduce((m,q)=>Math.max(m,q.n),0);list.forEach(x=>{n++;const id=uid()+n;put('questions',id,{id,n,q:x.q,a:x.a,exp:x.exp,alt:x.alt||'',imgs:[]})});toast(`${list.length}問を追加しました`)}
 $('#iadd').onclick=()=>{const L=parseImp($('#imp').value);if(!L.length){toast('読み込める行がありません');return}addQs(L);$('#imp').value=''};
 $('#irep').onclick=e=>{const L=parseImp($('#imp').value);if(!L.length){toast('読み込める行がありません');return}
  twice(e.target,'すべて置き換え','もう一度押すと今の問題を消して置き換えます',()=>{qs().forEach(q=>del('questions',q.id));selQ=null;put('prev',null,null);setMark(null);setState({qid:null,qno:0,phase:'wait',slash:null,res:null,buzz:null});addQs(L);$('#imp').value=''})};
 $('#ismp').onclick=()=>{$('#imp').value=SAMPLE};
 $('#ql').addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;selQ=li.dataset.id;render()});
 const editF=(el,k)=>el.addEventListener('change',()=>{const o=selQ&&ST.questions[selQ];const v=normRuby(el.value);if(v!==el.value)el.value=v;if(o&&o[k]!==v)put('questions',o.id,{...o,[k]:v})});
-editF($('#eq'),'q');editF($('#ea'),'a');editF($('#ee'),'exp');
+editF($('#eq'),'q');editF($('#ea'),'a');editF($('#ee'),'exp');editF($('#ealt'),'alt');
+$('#altAdd').onclick=()=>{$('#altL').hidden=false;$('#altAdd').hidden=true;$('#ealt').focus()};
 $('#ego').onclick=()=>{if(selQ)goQ(selQ)};
 $('#edel').onclick=e=>{if(!selQ)return;twice(e.target,'この問題を削除','もう一度押すと削除します',()=>{const id=selQ;selQ=null;if(ST.state.qid===id){setMark(null);setState({qid:null,qno:0,phase:'wait',slash:null,buzz:null})}del('questions',id)})};
 $('#eimgs').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');const o=selQ&&ST.questions[selQ];if(!b||!o)return;const im=qImgs(o);im.splice(Number(b.dataset.rm),1);put('questions',o.id,{...o,img:null,imgs:im})});
@@ -794,7 +818,7 @@ let ac=null,soundOn=false,lastSec=null,lastEnd=null;
 function beep(k){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();if(k===0)return;
  const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime,long=k==='end';o.type=k==='soft'?'sine':'triangle';o.frequency.value=long?660:k==='soft'?784:k==='start'?1318:1046;
  g.gain.setValueAtTime(k==='soft'?.2:.16,t);g.gain.exponentialRampToValueAtTime(.001,t+(long?.9:.14));o.connect(g).connect(ac.destination);o.start(t);o.stop(t+(long?.95:.16))}catch(e){}}
-$('#snd').onclick=()=>{soundOn=!soundOn;$('#snd').textContent=soundOn?'音 オン':'音 オフ';$('#snd').classList.toggle('on',soundOn);if(soundOn)beep(0)};
+$('#snd').onclick=()=>{soundOn=!soundOn;$('#snd').textContent=soundOn?'消音 オフ':'消音 オン';$('#snd').classList.toggle('on',soundOn);if(soundOn)beep(0)};
 function tick(){const t=ST.state.timer,rem=tLeft(t),isScr=$('#host').hidden;
  const el=$('#tmr');el.hidden=!t;const bar=$('#tbar i');
  if(t){const sec=Math.ceil(rem-0.001);el.lastChild.textContent=rem<=0?'終了':String(sec);el.classList.toggle('warn',rem>0&&rem<=5);el.classList.toggle('end',rem<=0);bar.style.width=(rem/t.dur*100)+'%'}else bar.style.width='0';
